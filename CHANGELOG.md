@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-15
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`selective_disclosure_jwt` - `v1.1.2`](#selective_disclosure_jwt---v112)
+
+---
+
+#### `selective_disclosure_jwt` - `v1.1.2`
+
+ - **FIX**(verify): reject SD-JWTs whose signature does not verify (#13).
+
+## 1.1.2
+
+ - **FIX**(verify): reject SD-JWTs whose signature does not verify (#13).
+
+
 ## 2025-10-13
 
 ### Changes
