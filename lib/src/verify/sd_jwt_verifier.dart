@@ -45,6 +45,11 @@ class SdJwtVerifyAction extends Action<SdJwtVerifierInput, SdJwt>
   SdJwtVerifyAction({KbVerifyAction? kbVerifyAction})
       : _kbVerifyAction = kbVerifyAction ?? KbVerifyAction();
 
+  /// Verifies [SdJwtVerifierInput.sdJwt] against the issuer's key.
+  ///
+  /// The JWT signature is checked first. If it does not verify, or the check
+  /// throws, the returned [SdJwt] is marked as not verified and no further
+  /// checks run. Check the verification result before trusting any claim.
   @override
   SdJwt execute(SdJwtVerifierInput input) {
     final sdJwt = input.sdJwt;
