@@ -49,14 +49,18 @@ class SdJwtVerifyAction extends Action<SdJwtVerifierInput, SdJwt>
   SdJwt execute(SdJwtVerifierInput input) {
     final sdJwt = input.sdJwt;
 
+    bool isJwsVerified;
     try {
-      verifyJwt(
+      isJwsVerified = verifyJwt(
         serialized: sdJwt.jwsString,
         verifier: input.verifier,
       );
-      sdJwt._verified._isJwsVerified = true;
     } catch (e) {
-      sdJwt._verified._isJwsVerified = false;
+      isJwsVerified = false;
+    }
+
+    sdJwt._verified._isJwsVerified = isJwsVerified;
+    if (!isJwsVerified) {
       return sdJwt;
     }
 

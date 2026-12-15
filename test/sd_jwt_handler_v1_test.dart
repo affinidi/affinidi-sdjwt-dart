@@ -1169,5 +1169,39 @@ void main() {
       expect(disclosures.length, 3); // JWT + 1 disclosure + empty string
       expect(disclosures[1].isNotEmpty, isTrue);
     });
+
+    test('verify reports isVerified false for a payload changed after signing',
+        () async {
+      final signer = SDKeySigner(SdPrivateKey(
+          File('test/resources/rsa_sdjwt_test_private_key.pem')
+              .readAsStringSync(),
+          SdJwtSignAlgorithm.rs256));
+      final verifier = SDKeyVerifier(SdPublicKey(
+          File('test/resources/rsa_sdjwt_test_public_key.pem')
+              .readAsStringSync(),
+          SdJwtSignAlgorithm.rs256));
+      final handler = SdJwtHandlerV1();
+      final sdJwt = await handler.sign(
+        claims: {'first_name': 'Rain', 'last_name': 'Bow'},
+        disclosureFrame: {
+          '_sd': ['first_name']
+        },
+        signer: signer,
+      );
+      final [header, payload, signature] = sdJwt.jwsString.split('.');
+      final changed = jsonDecode(utf8.decode(
+              base64Url.decode(addBase64Padding(payload.replaceAll('=', '')))))
+          as Map<String, dynamic>;
+      changed['last_name'] = 'Mallory';
+      final tampered = [
+        '$header.${base64Url.encode(utf8.encode(jsonEncode(changed))).replaceAll('=', '')}.$signature',
+        ...sdJwt.serialized.split(disclosureSeparator).skip(1),
+      ].join(disclosureSeparator);
+
+      final verified =
+          handler.decodeAndVerify(sdJwtToken: tampered, verifier: verifier);
+
+      expect(verified.isVerified, isFalse);
+    });
   });
 }

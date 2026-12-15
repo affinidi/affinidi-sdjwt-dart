@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:selective_disclosure_jwt/selective_disclosure_jwt.dart';
@@ -437,6 +438,100 @@ void main() {
         expect(result.containsKey('_sd_alg'), isFalse);
         expect(result.containsKey('cnf'), isTrue);
         expect(verifiedSdJwt.isVerified, isTrue);
+      });
+    });
+
+    group('Issuer signature check', () {
+      Future<String> issue(SDKeySigner issuerSigner) async {
+        final sdjwt = await sdSigner.execute(SdJwtSignerInput(
+          claims: Map<String, dynamic>.from(claims),
+          disclosureFrame: disclosureFrame,
+          signer: issuerSigner,
+          hasher: Base64EncodedOutputHasher.base64Sha256,
+        ));
+        return '${[
+          sdjwt.jwsString,
+          ...sdjwt.disclosures.map((e) => e.serialized)
+        ].join(disclosureSeparator)}~';
+      }
+
+      SdJwt verify(String serialized, SDKeyVerifier withVerifier) =>
+          sdVerifier.execute(SdJwtVerifierInput(
+            sdJwt: SdJwt.parse(serialized),
+            verifier: withVerifier,
+            config: emptyConfig,
+          ));
+
+      // The serialized SD-JWT with its issuer JWT replaced, disclosures kept.
+      String withIssuerJwt(String serialized, String jwt) => [
+            jwt,
+            ...serialized.split(disclosureSeparator).skip(1)
+          ].join(disclosureSeparator);
+
+      String b64(List<int> bytes) =>
+          base64Url.encode(bytes).replaceAll('=', '');
+
+      test('accepts a signature made with the issuer key', () async {
+        final verified = verify(await issue(signer), verifier);
+
+        expect(verified.isVerified, isTrue);
+      });
+
+      test('rejects a signature made with another key', () async {
+        final issuerKey = SdPrivateKey(
+          File('test/resources/secp256k1_sdjwt_test_private_key.pem')
+              .readAsStringSync(),
+          SdJwtSignAlgorithm.es256k,
+        );
+        final otherKey = SdPublicKey(
+          File('test/resources/secp256k1_sdjwt_test_holder_public_key.pem')
+              .readAsStringSync(),
+          SdJwtSignAlgorithm.es256k,
+        );
+
+        final verified = verify(
+          await issue(SDKeySigner(issuerKey)),
+          SDKeyVerifier(otherKey),
+        );
+
+        expect(verified.isVerified, isFalse);
+      });
+
+      test('rejects a payload changed after signing', () async {
+        final serialized = await issue(signer);
+        final [header, payload, signature] =
+            serialized.split(disclosureSeparator).first.split('.');
+        final changed = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(payload))),
+        ) as Map<String, dynamic>;
+        changed['first_name'] = 'Mallory';
+
+        final verified = verify(
+          withIssuerJwt(
+            serialized,
+            '$header.${b64(utf8.encode(jsonEncode(changed)))}.$signature',
+          ),
+          verifier,
+        );
+
+        expect(verified.isVerified, isFalse);
+      });
+
+      test('rejects a signature replaced with other bytes', () async {
+        final serialized = await issue(signer);
+        final [header, payload, signature] =
+            serialized.split(disclosureSeparator).first.split('.');
+        final length = base64Url.decode(base64Url.normalize(signature)).length;
+
+        final verified = verify(
+          withIssuerJwt(
+            serialized,
+            '$header.$payload.${b64(List.filled(length, 7))}',
+          ),
+          verifier,
+        );
+
+        expect(verified.isVerified, isFalse);
       });
     });
   });

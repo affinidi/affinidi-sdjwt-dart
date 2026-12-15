@@ -10,3 +10,5 @@ jobs:
     secrets: inherit
     with:
       publish: true
+      # Same Dart 3.9 floor as the release workflow.
+      flutter-version: '3.35.7'
