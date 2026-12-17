@@ -5,3 +5,8 @@ jobs:
   dart-pipeline:
     uses: affinidi/pipeline-dart/.github/workflows/check.yaml@main
     secrets: inherit
+    with:
+      # Same Dart 3.9 floor as the release and publish workflows: melos 8.x,
+      # installed by pipeline-dart, needs Dart 3.9 or later, and the
+      # pipeline's default Flutter 3.32.4 ships Dart 3.8.1.
+      flutter-version: '3.35.7'
