@@ -16,13 +16,15 @@ class SdJwtHandlerV1 implements SdJwtHandler {
     required Signer signer,
     Hasher<String, String>? hasher,
     SdPublicKey? holderPublicKey,
+    String typ = 'sd+jwt',
   }) async {
     final input = SdJwtSignerInput(
         claims: claims,
         disclosureFrame: disclosureFrame,
         signer: signer,
         hasher: hasher ?? Base64EncodedOutputHasher.base64Sha256,
-        holderPublicKey: holderPublicKey);
+        holderPublicKey: holderPublicKey,
+        typ: typ);
     final sdJwtSigner = SdJwtSigner();
     return sdJwtSigner.execute(input);
   }
