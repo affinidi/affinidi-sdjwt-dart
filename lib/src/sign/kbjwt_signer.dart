@@ -19,6 +19,9 @@ class KbJwtSignerInput {
   /// The public Key of the holder used to verify if the SdJwt has `cnf` matching this public Key.
   final SdPublicKey? holderPublicKey;
 
+  /// The verifier's nonce for the KB-JWT `nonce` claim. Random when null.
+  final String? nonce;
+
   /// Creates a new input for the Key Binding JWT signing process.
   ///
   /// Parameters:
@@ -27,12 +30,14 @@ class KbJwtSignerInput {
   /// - **[audience]**: The audience for the KB-JWT.
   /// - **[signer]**: The [Signer] used to sign the KB-JWT.
   /// - **[holderPublicKey]**: The public key of the holder.
+  /// - **[nonce]**: The verifier's nonce; must not be empty when given.
   KbJwtSignerInput(
       {required this.sdJwtToken,
       required this.disclosuresToKeep,
       required this.audience,
       required this.signer,
-      this.holderPublicKey});
+      this.holderPublicKey,
+      this.nonce});
 }
 
 /// Signer class for creating Key Binding JWTs (KB-JWTs).
@@ -64,7 +69,7 @@ class KbJwtSigner with JwtSigner {
     final Map<String, dynamic> claims = {
       'iat': jwtNow(),
       'aud': input.audience,
-      'nonce': _b64nonceGenerator.generate(),
+      'nonce': input.nonce ?? _b64nonceGenerator.generate(),
       'sd_hash': sdHash
     };
 

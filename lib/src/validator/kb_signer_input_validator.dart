@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:selective_disclosure_jwt/src/models/sdjwt.dart';
 
 import '../base/action.dart';
@@ -34,10 +32,15 @@ class AsyncKbJwtSignerInputValidator
           "Invalid SD-JWT: not all disclosuresToKeep are in sdJwtWithDisclosure");
     }
 
+    if (input.nonce != null && input.nonce!.isEmpty) {
+      throw Exception('The KB-JWT nonce must not be empty');
+    }
+
     if (input.holderPublicKey != null) {
       final cnf = _cnfExtractor.execute(input.holderPublicKey!);
-      if (sdJwt.claims['cnf'] == null ||
-          jsonEncode(cnf) != jsonEncode(sdJwt.claims['cnf'])) {
+      final issued = sdJwt.claims['cnf'];
+      if (issued is! Map ||
+          !sameJwkKey(cnf['jwk'] as Map<String, dynamic>, issued['jwk'])) {
         throw Exception(
             '`cnf` is invalid or missing in issuerToken, it must match holder public key');
       }
@@ -45,4 +48,27 @@ class AsyncKbJwtSignerInputValidator
 
     return (sdJwt.serialized, sdJwt.claims);
   }
+}
+
+/// Whether two JWKs are the same key: the members RFC 7638 uses for the
+/// thumbprint must match. Member order, `kid`, `alg`, `use` and other
+/// optional members do not matter, so a `cnf` written by another issuer
+/// library still matches the holder's key. A JWK carrying private key
+/// material (`d`) is never a match: `cnf` and the holder key are public keys.
+///
+/// @internal
+bool sameJwkKey(Map<String, dynamic> a, Object? b) {
+  if (b is! Map || a.containsKey('d') || b.containsKey('d')) return false;
+  final required = switch (a['kty']) {
+    'EC' => const ['crv', 'kty', 'x', 'y'],
+    'OKP' => const ['crv', 'kty', 'x'],
+    'RSA' => const ['e', 'kty', 'n'],
+    _ => null,
+  };
+  if (required == null) return false;
+  for (final m in required) {
+    final av = a[m];
+    if (av is! String || av.isEmpty || av != b[m]) return false;
+  }
+  return true;
 }

@@ -69,7 +69,8 @@ class SdJwtHandlerV1 implements SdJwtHandler {
           disclosuresToKeep: disclosuresToKeep,
           audience: presentWithKbJwtInput.audience,
           holderPublicKey: presentWithKbJwtInput.holderPublicKey,
-          signer: presentWithKbJwtInput.signer);
+          signer: presentWithKbJwtInput.signer,
+          nonce: presentWithKbJwtInput.nonce);
       final kbJwtSigner = KbJwtSigner();
       return kbJwtSigner.execute(input);
     } else {
