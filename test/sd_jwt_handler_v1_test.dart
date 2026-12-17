@@ -122,6 +122,38 @@ void main() {
       expect(disclosures[1].isNotEmpty, isTrue);
     });
 
+    test('Sign with typ dc+sd-jwt for an SD-JWT VC', () async {
+      final privateKeyFile =
+          File('test/resources/ecdsa_sdjwt_test_private_key.pem');
+      final signer = SDKeySigner(SdPrivateKey(
+          privateKeyFile.readAsStringSync(), SdJwtSignAlgorithm.es256));
+      final handler = SdJwtHandlerV1();
+      final claims = {
+        'vct': 'https://credentials.example.com/identity_credential',
+        'given_name': 'Rain',
+      };
+      final disclosureFrame = {
+        '_sd': ['given_name']
+      };
+
+      final sdjwt = await handler.sign(
+          claims: claims,
+          disclosureFrame: disclosureFrame,
+          signer: signer,
+          typ: 'dc+sd-jwt');
+
+      final header =
+          sdjwt.serialized.split(disclosureSeparator).first.split('.').first;
+      final headerJson =
+          jsonDecode(utf8.decode(base64Url.decode(addBase64Padding(header))));
+      expect(headerJson['typ'], 'dc+sd-jwt');
+
+      final publicKeyFile =
+          File('test/resources/ecdsa_sdjwt_test_public_key.pem');
+      verifyJwtSignature(
+          sdjwt, publicKeyFile.readAsStringSync(), SdJwtSignAlgorithm.es256);
+    });
+
     test('Create and Sign with ES256 PrivateKey with 3 extra decoy digest',
         () async {
       final privateKeyFile =
