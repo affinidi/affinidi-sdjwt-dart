@@ -44,6 +44,8 @@ abstract class SdJwtHandler {
   /// disclosure digests in base64 format.
   /// - **[holderPublicKey]** (optional) : The public key of the holder used in case
   ///  of key binding singing.
+  /// - **[typ]** (optional, defaults to `sd+jwt`): The JWT header `typ`. Use
+  ///  `dc+sd-jwt` for an SD-JWT VC (draft-ietf-oauth-sd-jwt-vc, section 3.2.1).
   ///
   /// Returns:
   /// - A typed signed sd-jwt with the disclosures.
@@ -74,6 +76,7 @@ abstract class SdJwtHandler {
     required Signer signer,
     Hasher<String, String>? hasher,
     SdPublicKey? holderPublicKey,
+    String typ = 'sd+jwt',
   });
 
   /// Presents an existing SD-JWT with a subset set of it's disclosures optionally with
