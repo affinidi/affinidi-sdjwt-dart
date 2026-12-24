@@ -3,6 +3,35 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-24
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - [`selective_disclosure_jwt` - `v2.0.0`](#selective_disclosure_jwt---v200)
+
+Packages with other changes:
+
+ - There are no other changes in this release.
+
+---
+
+#### `selective_disclosure_jwt` - `v2.0.0`
+
+ - **FIX**(verify): reject SD-JWTs whose signature does not verify (#13).
+ - **BREAKING** **FEAT**: let sign() set the typ header, e.g. dc+sd-jwt for SD-JWT VC (#18).
+
+## 2.0.0
+
+> Note: This release has breaking changes.
+
+ - **FIX**(verify): reject SD-JWTs whose signature does not verify (#13).
+ - **BREAKING** **FEAT**: let sign() set the typ header, e.g. dc+sd-jwt for SD-JWT VC (#18).
+
+
 ## 2026-12-15
 
 ### Changes
