@@ -193,7 +193,7 @@ void main() {
         audience: 'https://example.com',
         holderPublicKey: SdPublicKey(
             File(
-              'test/resources/ecdsa_sdjwt_test_private_key.pem',
+              'test/resources/ecdsa_sdjwt_test_holder_public_key.pem',
             ).readAsStringSync(),
             SdJwtSignAlgorithm.es256),
         signer: signer,

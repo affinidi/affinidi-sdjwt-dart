@@ -17,13 +17,21 @@ interface class PresentWithKbJwtInput {
   ///     - The holder is also the same holder the sdJwt was issued to
   final SdPublicKey holderPublicKey;
 
+  /// The verifier's challenge for this presentation, written to the KB-JWT
+  /// `nonce` claim (RFC 9901 §4.3). Pass the nonce from the verifier's request,
+  /// e.g. the OpenID4VP `nonce`. When omitted a random value is used, which a
+  /// verifier that checks the nonce will refuse.
+  final String? nonce;
+
   /// Creates the input for enabling kbJwt signed presentation
   ///
   /// Parameters:
   /// - **[audience]** (required): The verifier who we will be presenting to.
   /// - **[signer]** (required): The signer for the kbJwt.
   /// - **[holderPublicKey]** (required): The public key that corresponds to the [signer].
-  PresentWithKbJwtInput(this.audience, this.signer, this.holderPublicKey);
+  /// - **[nonce]**: The verifier's nonce for this presentation.
+  PresentWithKbJwtInput(this.audience, this.signer, this.holderPublicKey,
+      {this.nonce});
 }
 
 /// An abstract class that provides functionalities for
