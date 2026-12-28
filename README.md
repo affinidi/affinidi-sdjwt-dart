@@ -97,14 +97,14 @@ MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgRfYYQILHnIkhWOz2
 gUl+dfvtkTQDx9OEJaqvKgZaIDuhRANCAATJZsFS61jqyM1ST6riibMlnnA5sTbv
 5L1uGdTg7vBADB6xz9AnEMyHnWolqtqXD5n63dw7uDWC1E7jlqzVUOq1
 -----END PRIVATE KEY-----
-""", SdJwtSignAlgorithm.es256k);
+""", SdJwtSignAlgorithm.es256);
 
   final issuerPublicKey = SdPublicKey("""
 -----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyWbBUutY6sjNUk+q4omzJZ5wObE2
 7+S9bhnU4O7wQAwesc/QJxDMh51qJaralw+Z+t3cO7g1gtRO45as1VDqtQ==
 -----END PUBLIC KEY-----
-""", SdJwtSignAlgorithm.es256k);
+""", SdJwtSignAlgorithm.es256);
 
   // 1. Create SD-JWT with selective disclosures
   final SdJwtHandlerV1 handler = SdJwtHandlerV1();
