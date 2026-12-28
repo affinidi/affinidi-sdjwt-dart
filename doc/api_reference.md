@@ -44,6 +44,8 @@ Represents a Selective Disclosure JWT:
   - `hs256` - HMAC using SHA-256
   - And more including `rs384`, `rs512`, `es384`, `es512`, `hs384`, and `hs512`
 
+Key binding needs a public EC, OKP or RSA holder key. The symmetric `hs256`, `hs384` and `hs512` keys cannot be used as holder keys.
+
 ## Verification
 
 - `SdJwtVerifierOutput` - Contains the result of verification
