@@ -12,3 +12,6 @@ jobs:
       publish: true
       # Same Dart 3.9 floor as the release workflow.
       flutter-version: '3.35.7'
+      # Keep in step with the melos dev dependency in pubspec.yaml. pipeline-dart asks
+      # for melos 8.6.0 or later, so that a plain vX.Y.Z tag maps to this package.
+      melos-version: '8.7.0'

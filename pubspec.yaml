@@ -27,7 +27,10 @@ dependencies:
 
 dev_dependencies:
   lints: ^5.1.1
-  melos: ^6.3.2
+  # Exact, and the same as melos-version in .github/workflows, so melos 8.7.0
+  # versions and publishes whether the pipeline's install or this one runs.
+  # Only melos itself is pinned: its own dependencies resolve on each run.
+  melos: 8.7.0
   mocktail: ^1.0.4
   path: ^1.9.1
   test: ^1.25.15
@@ -39,3 +42,12 @@ false_secrets:
   - example/code_snippets/consts.dart
   - test/data/key_pairs.json
   - README.md
+
+melos:
+  name: selective_disclosure_jwt
+  useRootAsPackage: true
+  scripts:
+    test:
+      name: test
+      description: "test with coverage"
+      exec: dart run coverage:test_with_coverage test/

@@ -4,7 +4,7 @@ When contributing to this repository, please first discuss the change you wish t
 
 ## Requirements
 
-- [Dart SDK 3.6.0 or higher](https://dart.dev/get-dart)
+- [Dart SDK 3.9.0 or higher](https://dart.dev/get-dart) to work on this repo (the published package supports Dart 3.6.0 and later)
 - [pre-commit](https://pre-commit.com/#install)
 - [gitleaks](https://github.com/gitleaks/gitleaks)
 - [commitizen](https://github.com/commitizen-tools/commitizen)
